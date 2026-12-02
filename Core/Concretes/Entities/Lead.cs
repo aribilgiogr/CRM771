@@ -22,6 +22,8 @@ namespace Core.Concretes.Entities
 
         [ForeignKey(nameof(AssignedUser))]
         public string? AssignedUserId { get; set; }
-        public virtual AppUser? AssignedUser { get; set; }        
+        public virtual AppUser? AssignedUser { get; set; }
+
+        public ICollection<Activity> Activities { get; set; } = [];
     }
 }

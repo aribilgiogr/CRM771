@@ -29,5 +29,6 @@ namespace Core.Concretes.Entities
 
         public virtual ICollection<Contact> Contacts { get; set; } = [];
         public virtual ICollection<Opportunity> Opportunities { get; set; } = [];
+        public ICollection<Activity> Activities { get; set; } = [];
     }
 }

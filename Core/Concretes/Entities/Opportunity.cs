@@ -27,5 +27,7 @@ namespace Core.Concretes.Entities
 
         public OpportunityStage Stage { get; set; } = OpportunityStage.Qualification;
         public OpportunityStatus Status { get; set; }
+
+        public ICollection<Activity> Activities { get; set; } = [];
     }
 }
