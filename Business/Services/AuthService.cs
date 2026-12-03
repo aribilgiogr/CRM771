@@ -3,7 +3,11 @@ using Core.Abstracts.IServices;
 using Core.Concretes.DTOs.Auth;
 using Core.Concretes.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using System.Security.Claims;
+using System.Text;
 using Utils.Data.UnitOfWorks;
 using Utils.Models;
 
@@ -14,12 +18,14 @@ namespace Business.Services
         private readonly UserManager<AppUser> userManager;
         private readonly SignInManager<AppUser> signInManager;
         private readonly IMapper mapper;
+        private readonly IEmailSender emailSender;
 
-        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IMapper mapper)
+        public AuthService(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IMapper mapper, IEmailSender emailSender)
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
             this.mapper = mapper;
+            this.emailSender = emailSender;
         }
 
         public async Task<Reply> ChangePasswordAsync(ChangePasswordDto dto, ClaimsPrincipal user)
@@ -38,9 +44,29 @@ namespace Business.Services
             return Reply.Fail(result.Errors.Select(e => e.Description));
         }
 
-        public Task<Reply> ForgotPasswordAsync(ForgotPasswordDto dto)
+        public async Task<Reply> ForgotPasswordAsync(ForgotPasswordDto dto)
         {
-            throw new NotImplementedException();
+            var user = await userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                return Reply.Fail("Kullanıcı bulunamadı!");
+            }
+
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            // string direk url olarak gönderilmez, özel karakterler url olarak kullanılamaz. Bu sebeple dönüştürülür.
+            var encodedBytes = Encoding.UTF8.GetBytes(token);
+            var validToken = WebEncoders.Base64UrlEncode(encodedBytes);
+
+            var message = $"Parolanızı yenilemek için <a href=\"https://localhost:7000/account/resetpassword?email={dto.Email}&token={validToken}\">tıklatın.</a>";
+            try
+            {
+                await emailSender.SendEmailAsync(dto.Email, "Parola Yenileme", message);
+                return Reply.Success();
+            }
+            catch (Exception ex)
+            {
+                return Reply.Fail(ex.Message);
+            }
         }
 
         public async Task<Reply> LoginAsync(LoginDto dto)
@@ -90,15 +116,31 @@ namespace Business.Services
                 await signInManager.SignInAsync(user, isPersistent: false);
 
                 // E-posta onayı için gerekli yapı buraya yazılacak.
+                var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+                var message = $"E-posta adresinizi doğrulamak için gerekli token: {token}";
+                await emailSender.SendEmailAsync(dto.Email, "E-posta Doğrulama", message);
 
                 return Reply.Success();
             }
             return Reply.Fail(result.Errors.Select(e => e.Description));
         }
 
-        public Task<Reply> ResetPasswordAsync(ResetPasswordDto dto)
+        public async Task<Reply> ResetPasswordAsync(ResetPasswordDto dto)
         {
-            throw new NotImplementedException();
+            var user = await userManager.FindByEmailAsync(dto.Email);
+            if (user == null)
+            {
+                return Reply.Fail("Kullanıcı bulunamadı!");
+            }
+
+            var decodedBytes = WebEncoders.Base64UrlDecode(dto.Token);
+            var originalToken = Encoding.UTF8.GetString(decodedBytes);
+            var result = await userManager.ResetPasswordAsync(user, originalToken, dto.Password);
+            if (result.Succeeded)
+            {
+                return Reply.Success();
+            }
+            return Reply.Fail(result.Errors.Select(err => err.Description));
         }
     }
 }
