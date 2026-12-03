@@ -1,7 +1,5 @@
 ﻿using Core.Concretes.DTOs.Auth;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Security.Claims;
 using Utils.Models;
 
 namespace Core.Abstracts.IServices
@@ -13,6 +11,6 @@ namespace Core.Abstracts.IServices
         Task<Reply> LogoutAsync();
         Task<Reply> ForgotPasswordAsync(ForgotPasswordDto dto);
         Task<Reply> ResetPasswordAsync(ResetPasswordDto dto);
-        Task<Reply> ChangePasswordAsync(ChangePasswordDto dto);
+        Task<Reply> ChangePasswordAsync(ChangePasswordDto dto, ClaimsPrincipal user);
     }
 }
