@@ -69,6 +69,30 @@ namespace Business.Services
             }
         }
 
+        public async Task<UserProfileDto?> GetUserProfileAsync(ClaimsPrincipal user)
+        {
+            var appUser = await userManager.GetUserAsync(user);
+            if (appUser != null)
+            {
+                if (user.Identity!.IsAuthenticated)
+                {
+                    var roles = await userManager.GetRolesAsync(appUser);
+                    var userProfileDto = new UserProfileDto
+                    {
+                        UserName = appUser.UserName!,
+                        Email = appUser.Email!,
+                        FirstName = appUser.FirstName,
+                        LastName = appUser.LastName,
+                        Role = roles.FirstOrDefault() ?? string.Empty,
+                        LastLoginAt = appUser.LastLoginAt,
+                        IsDeleted = appUser.IsDeleted
+                    };
+                    return userProfileDto;
+                }
+            }
+            return null;
+        }
+
         public async Task<Reply> LoginAsync(LoginDto dto)
         {
             var result = await signInManager.PasswordSignInAsync(dto.Email, dto.Password, dto.RememberMe, false);

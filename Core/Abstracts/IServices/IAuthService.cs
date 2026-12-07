@@ -6,6 +6,7 @@ namespace Core.Abstracts.IServices
 {
     public interface IAuthService
     {
+        Task<UserProfileDto?> GetUserProfileAsync(ClaimsPrincipal user);
         Task<Reply> LoginAsync(LoginDto dto);
         Task<Reply> RegisterAsync(RegisterDto dto);
         Task<Reply> LogoutAsync();

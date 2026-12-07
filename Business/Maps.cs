@@ -1,9 +1,7 @@
 ﻿using AutoMapper;
 using Core.Concretes.DTOs.Auth;
+using Core.Concretes.DTOs.Leads;
 using Core.Concretes.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Business
 {
@@ -14,6 +12,12 @@ namespace Business
             CreateMap<RegisterDto, AppUser>()
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.Email))
                 .ForMember(dest => dest.EmailConfirmed, opt => opt.MapFrom(src => false));
+
+            CreateMap<LeadCreateDto, Lead>();
+
+            CreateMap<Lead, LeadListItemDto>()
+                .ForMember(dest => dest.AssignedUserName, opt => opt.MapFrom(src => src.AssignedUser != null ? src.AssignedUser.FirstName + " " + src.AssignedUser.LastName : null))
+                .ForMember(dest => dest.ConvertedCustomerId, opt => opt.MapFrom(src => src.ConvertedCustomer != null ? src.ConvertedCustomer.Id : null));
         }
     }
 }

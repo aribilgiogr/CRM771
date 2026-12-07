@@ -1,0 +1,27 @@
+﻿@using Core.Abstracts.IServices
+@inject IAuthService AuthService
+@{
+    var user = await AuthService.GetUserProfileAsync(User);
+}
+<ul class="navbar-nav">
+    @if (user == null)
+    {
+        <li class="nav-item">
+            <a asp-action="login" asp-controller="Account" class="nav-link">Giriş Yap</a>
+        </li>
+        <li class="nav-item">
+            <a asp-action="register" asp-controller="Account" class="nav-link">Kayıt Ol</a>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a asp-action="@(user.Role == "Admin" ? "admin" : "index")" asp-controller="Account" class="nav-link">@user.FirstName @user.LastName (@user.Role)</a>
+        </li>
+        <li class="nav-item">
+            <form asp-action="logout" asp-controller="Account" method="post" class="d-inline">
+                <button type="submit" class="nav-link btn btn-link">Çıkış Yap</button>
+            </form>
+        </li>
+    }
+</ul>

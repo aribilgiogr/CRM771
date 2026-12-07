@@ -80,5 +80,11 @@ namespace UI.Web.Controllers
             await auth.LogoutAsync();
             return RedirectToAction("login", "account");
         }
+
+        [Authorize]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
     }
 }
