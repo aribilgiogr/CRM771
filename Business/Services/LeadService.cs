@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using Utils.Data.UnitOfWorks;
+using Utils.Helpers;
 using Utils.Models;
 
 namespace Business.Services
@@ -55,9 +56,33 @@ namespace Business.Services
             return mapper.Map<IEnumerable<LeadListItemDto>>(leads);
         }
 
-        public Task<Reply> ImportFromFileAsync(IFormFile file)
+        public async Task<Reply> ImportFromFileAsync(IFormFile file)
         {
-            throw new NotImplementedException();
+            try
+            {
+                using var stream = file.OpenReadStream();
+                string ext = Path.GetExtension(file.FileName).ToLower();
+                var result = ext switch
+                {
+                    ".csv" => await DataImporters.FromCsvAsync<LeadCreateDto>(stream),
+                    ".xlsx" => await DataImporters.FromExcelAsync<LeadCreateDto>(stream),
+                    ".json" => await DataImporters.FromJsonArrayAsync<LeadCreateDto>(stream),
+                    _ => ReplyWithData<IEnumerable<LeadCreateDto>>.Fail("Desteklenmeyen dosya formatı!")
+                };
+
+                if (result.IsSuccess)
+                {
+                    var importedLeads = mapper.Map<IEnumerable<Lead>>(result.Data);
+                    var repo = unitOfWork.GetRepository<Lead>();
+                    await repo.CreateAsync(importedLeads);
+                    return await unitOfWork.CommitAsync();
+                }
+                return Reply.Fail(result.Errors ?? []);
+            }
+            catch (Exception ex)
+            {
+                return Reply.Fail(["Dosyadan aktarma başarısız!", ex.Message]);
+            }
         }
 
         public async Task<Reply> PickLeadAsync(string leadId, ClaimsPrincipal user)

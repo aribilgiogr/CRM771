@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Utils.Models;
+﻿using Utils.Models;
 using CsvHelper;
 using CsvHelper.Configuration;
 using System.Globalization;
+using MiniExcelLibs;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Utils.Helpers
 {
@@ -26,6 +26,64 @@ namespace Utils.Helpers
             catch (Exception ex)
             {
                 return ReplyWithData<IEnumerable<T>>.Fail(ex.Message);
+            }
+        }
+
+        public static async Task<ReplyWithData<IEnumerable<T>>> FromExcelAsync<T>(Stream stream) where T : class, new()
+        {
+            try
+            {
+                var records = await stream.QueryAsync<T>();
+                if (records != null)
+                {
+                    return ReplyWithData<IEnumerable<T>>.Success(records);
+                }
+                return ReplyWithData<IEnumerable<T>>.Fail();
+            }
+            catch (Exception ex)
+            {
+                return ReplyWithData<IEnumerable<T>>.Fail(ex.Message);
+            }
+        }
+
+        private static readonly JsonSerializerOptions options = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            NumberHandling = JsonNumberHandling.AllowReadingFromString,
+            Converters = { new JsonStringEnumConverter() }
+        };
+
+        public static async Task<ReplyWithData<IEnumerable<T>>> FromJsonArrayAsync<T>(Stream stream) where T : class
+        {
+            try
+            {
+                var records = await JsonSerializer.DeserializeAsync<IEnumerable<T>>(stream, options);
+                if (records != null)
+                {
+                    return ReplyWithData<IEnumerable<T>>.Success(records);
+                }
+                return ReplyWithData<IEnumerable<T>>.Fail();
+            }
+            catch (Exception ex)
+            {
+                return ReplyWithData<IEnumerable<T>>.Fail(ex.Message);
+            }
+        }
+
+        public static async Task<ReplyWithData<T>> FromJsonAsync<T>(Stream stream) where T : class
+        {
+            try
+            {
+                var record = await JsonSerializer.DeserializeAsync<T>(stream, options);
+                if (record != null)
+                {
+                    return ReplyWithData<T>.Success(record);
+                }
+                return ReplyWithData<T>.Fail();
+            }
+            catch (Exception ex)
+            {
+                return ReplyWithData<T>.Fail(ex.Message);
             }
         }
     }
