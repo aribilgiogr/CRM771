@@ -30,6 +30,7 @@ namespace Business.Middlewares
             services.AddAutoMapper(cfg => cfg.AddProfile<Maps>());
 
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<ILeadService, LeadService>();
 
             return services;
         }
