@@ -11,10 +11,10 @@ namespace Core.Concretes.Enums
 		Website = 1,
 
 		[Display(Name = "Referans")]
-		Refferal = 2,
+        Referral = 2,
 
 		[Display(Name = "Kampanya")]
-		Campaing = 3,
+		Campaign = 3,
 
 		[Display(Name = "Fuar")]
 		TradeShow = 4,

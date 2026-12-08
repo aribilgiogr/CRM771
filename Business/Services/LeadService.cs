@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Core.Abstracts.IServices;
+using Core.Concretes.DTOs.Activities;
 using Core.Concretes.DTOs.Leads;
 using Core.Concretes.Entities;
 using Core.Concretes.Enums;
@@ -21,6 +22,22 @@ namespace Business.Services
         {
             this.unitOfWork = unitOfWork;
             this.mapper = mapper;
+        }
+
+        public async Task<Reply> AddActivityAsync(LeadActivityCreateDto activity)
+        {
+            var leadActivity = mapper.Map<Activity>(activity);
+            var repo = unitOfWork.GetRepository<Activity>();
+            await repo.CreateAsync(leadActivity);
+
+            var leadRepo = unitOfWork.GetRepository<Lead>();
+            var lead = await leadRepo.Query().FirstOrDefaultAsync(x => x.Id == activity.RelatedLeadId);
+            if (lead != null)
+            {
+                lead.Status = LeadStatus.Contacted;
+                lead.UpdatedAt = DateTime.UtcNow;
+            }
+            return await unitOfWork.CommitAsync();
         }
 
         public async Task<Reply> CreateAsync(LeadCreateDto leadCreateDto)

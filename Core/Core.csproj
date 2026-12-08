@@ -14,4 +14,9 @@
     <ProjectReference Include="..\Utils\Utils.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Concretes\DTOs\Customers\" />
+    <Folder Include="Concretes\DTOs\Opportunities\" />
+  </ItemGroup>
+
 </Project>

@@ -2,6 +2,7 @@
 using Core.Concretes.DTOs.Leads;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace UI.Web.Controllers
 {
@@ -42,6 +43,35 @@ namespace UI.Web.Controllers
                 }
             }
             return View(model);
+        }
+
+        [HttpPost, Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Import(IFormFile file)
+        {
+            if (file != null && file.Length > 0)
+            {
+                var result = await service.ImportFromFileAsync(file);
+                if (!result.IsSuccess)
+                {
+                    TempData["Errors"] = result.Errors ?? [];
+                }
+            }
+            else
+            {
+                TempData["Errors"] = new string[] { "Dosya geçerli değil!" };
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost, Authorize(Roles = "SalesPerson")]
+        public async Task<IActionResult> Assign(string id)
+        {
+            var result = await service.PickLeadAsync(id, User);
+            if (!result.IsSuccess)
+            {
+                TempData["Errors"] = result.Errors ?? [];
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

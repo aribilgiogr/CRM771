@@ -7,11 +7,25 @@
 }
 @if (User.IsInRole("Admin"))
 {
-    <div class="d-flex justify-content-start">
-        <a asp-action="create" asp-controller="leads" class="btn btn-primary btn-sm me-5">Yeni Kaynak Verisi Ekle</a>
+    <div class="d-flex justify-content-start align-items-start">
+        <a asp-action="create" asp-controller="leads" class="btn btn-primary me-5">Yeni Kaynak Verisi Ekle</a>
+        <form method="post" enctype="multipart/form-data" asp-action="import" asp-controller="leads">
+            <div class="input-group">
+                <input type="file" class="form-control" id="file" name="file" accept=".json, .csv, .xlsx" />
+                <button class="btn btn-outline-secondary" type="submit">Yükle</button>
+            </div>
+            <div class="text-danger">
+                <ul>
+                    @foreach (var err in TempData["Errors"] as string[] ?? [])
+                    {
+                        <li>@err</li>
+                    }
+                </ul>
+            </div>
+        </form>
     </div>
 }
-
+<h5>@ViewData["Title"] (@Model.Count())</h5>
 <table class="table table-hover table-striped">
     <thead>
         <tr>
@@ -43,7 +57,9 @@
                         {
                             if (lead.AssignedUserId != userId)
                             {
-                                <button class="btn btn-outline-primary btn-sm">Atama Yap</button>
+                                <form method="post" asp-action="assign" asp-route-id="@lead.Id" asp-controller="leads">
+                                    <button class="btn btn-outline-primary btn-sm" type="submit">Atama Yap</button>
+                                </form>
                             }
                             else
                             {

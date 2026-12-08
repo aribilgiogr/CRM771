@@ -1,4 +1,5 @@
-﻿using Core.Concretes.DTOs.Leads;
+﻿using Core.Concretes.DTOs.Activities;
+using Core.Concretes.DTOs.Leads;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 using Utils.Models;
@@ -11,5 +12,6 @@ namespace Core.Abstracts.IServices
         Task<Reply> CreateAsync(LeadCreateDto leadCreateDto);
         Task<Reply> ImportFromFileAsync(IFormFile file);
         Task<Reply> PickLeadAsync(string leadId, ClaimsPrincipal user);
+        Task<Reply> AddActivityAsync(LeadActivityCreateDto activity);
     }
 }

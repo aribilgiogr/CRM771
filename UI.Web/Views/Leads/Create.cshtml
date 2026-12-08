@@ -1,0 +1,43 @@
+﻿@using Core.Concretes.DTOs.Leads
+@using Core.Concretes.Enums
+@model LeadCreateDto
+
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Name" class="form-control" />
+                <label asp-for="Name"></label>
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Email" class="form-control" />
+                <label asp-for="Email"></label>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="PhoneNumber" class="form-control" />
+                <label asp-for="PhoneNumber"></label>
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <textarea asp-for="Notes" class="form-control"></textarea>
+                <label asp-for="Notes"></label>
+                <span asp-validation-for="Notes" class="text-danger small"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <select asp-for="Source" asp-items="Html.GetEnumSelectList<LeadSource>()" class="form-select">
+                    <option value="">Kaynak Seçiniz</option>
+                </select>
+                <label asp-for="Source"></label>
+                <span asp-validation-for="Source" class="text-danger small"></span>
+            </div>
+            <div class="d-flex justify-content-between">
+                <a asp-action="index" asp-controller="leads" class="btn btn-secondary">Geri Dön</a>
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
