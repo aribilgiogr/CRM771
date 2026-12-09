@@ -13,5 +13,6 @@ namespace Core.Abstracts.IServices
         Task<Reply> ImportFromFileAsync(IFormFile file);
         Task<Reply> PickLeadAsync(string leadId, ClaimsPrincipal user);
         Task<Reply> AddActivityAsync(LeadActivityCreateDto activity);
+        Task<LeadDetailDto?> GetLeadByIdAsync(string leadId);
     }
 }

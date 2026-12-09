@@ -6,6 +6,7 @@ using Core.Concretes.Entities;
 using Core.Concretes.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using Utils.Data.UnitOfWorks;
 using Utils.Helpers;
@@ -71,6 +72,22 @@ namespace Business.Services
 
             var leads = query.AsEnumerable();
             return mapper.Map<IEnumerable<LeadListItemDto>>(leads);
+        }
+
+        public async Task<LeadDetailDto?> GetLeadByIdAsync(string leadId)
+        {
+            var repo = unitOfWork.GetRepository<Lead>();
+            var lead = await repo.Query()
+                                 .Include(l => l.AssignedUser)
+                                 .Include(l => l.Activities)
+                                 .ThenInclude(l => l.AssignedUser)
+                                 .FirstOrDefaultAsync();
+
+            if (lead != null)
+            {
+                return mapper.Map<LeadDetailDto>(lead);
+            }
+            return null;
         }
 
         public async Task<Reply> ImportFromFileAsync(IFormFile file)
