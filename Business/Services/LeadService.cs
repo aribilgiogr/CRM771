@@ -27,18 +27,30 @@ namespace Business.Services
 
         public async Task<Reply> AddActivityAsync(LeadActivityCreateDto activity)
         {
-            var leadActivity = mapper.Map<Activity>(activity);
-            var repo = unitOfWork.GetRepository<Activity>();
-            await repo.CreateAsync(leadActivity);
-
             var leadRepo = unitOfWork.GetRepository<Lead>();
             var lead = await leadRepo.Query().FirstOrDefaultAsync(x => x.Id == activity.RelatedLeadId);
             if (lead != null)
             {
-                lead.Status = LeadStatus.Contacted;
+                var leadActivity = mapper.Map<Activity>(activity);
+                var repo = unitOfWork.GetRepository<Activity>();
+                await repo.CreateAsync(leadActivity);
+
+                lead.Status = activity.Type switch
+                {
+                    ActivityType.Call => LeadStatus.Contacted,
+                    ActivityType.Email => LeadStatus.Contacted,
+                    ActivityType.Meeting => LeadStatus.Negotiation,
+                    ActivityType.Task => LeadStatus.Negotiation,
+                    ActivityType.Note => LeadStatus.Negotiation,
+                    ActivityType.Demo => LeadStatus.Negotiation,
+                    ActivityType.FollowUpCall => LeadStatus.Negotiation,
+                    _ => lead.Status
+                };
+
                 lead.UpdatedAt = DateTime.UtcNow;
+                return await unitOfWork.CommitAsync();
             }
-            return await unitOfWork.CommitAsync();
+            return Reply.Fail("Kaynak veri bulunamadı!");
         }
 
         public async Task<Reply> CreateAsync(LeadCreateDto leadCreateDto)

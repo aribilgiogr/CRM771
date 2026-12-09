@@ -1,0 +1,114 @@
+﻿@using Core.Concretes.DTOs.Leads
+@model LeadDetailDto
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card rounded-0 text-bg-white shadow border-0">
+            <div class="card-header p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">@Model.Name</h5>
+                        @if (Model.AssignedUserId != null)
+                        {
+                            <small class="text-muted">(@Model.AssignedUserName)</small>
+                        }
+                    </div>
+                    @if (Model.ConvertedAt == null)
+                    {
+                        <a asp-action="convert" asp-controller="leads" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">
+                            Müşteriye Dönüştür
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="details" asp-controller="customers" asp-route-id="@Model.ConvertedCustomerId" class="btn btn-outline-success btn-sm">
+                            Müşteri Detayı
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt>E-posta Adresi:</dt>
+                    <dd>
+                        - <a href="mailto:@Model.Email" class="text-decoration-none link-primary">@Model.Email</a>
+                    </dd>
+                    <dt>Telefon Numarası:</dt>
+                    <dd>
+                        - <a href="tel:@Model.PhoneNumber" class="text-decoration-none link-primary">@Model.PhoneNumber</a>
+                    </dd>
+                    <dt>Notlar:</dt>
+                    <dd>
+                        <textarea disabled class="form-control">@Model.Notes?.Trim()</textarea>
+                    </dd>
+                    <dt>Durum:</dt>
+                    <dd>
+                        - @Html.DisplayFor(m => m.Status)
+                    </dd>
+                    <dt>Kaynak:</dt>
+                    <dd>
+                        - @Html.DisplayFor(m => m.Source)
+                    </dd>
+                    <dt>Son Güncellenme:</dt>
+                    <dd>
+                        - @Model.LastUpdatedAt.ToLongDateString()
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card rounded-0 text-bg-white shadow border-0">
+            <div class="card-header p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Etkinlikler</h5>
+                    @if (Model.ConvertedAt == null)
+                    {
+                        <a asp-action="addactivity" asp-controller="leads" asp-route-id="@Model.Id" class="btn btn-secondary btn-sm">Ekle</a>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Tip</th>
+                            <th>Başlık</th>
+                            <th>Oluşturulma</th>
+                            <th>Hedef</th>
+                            <th>Tamamlanma</th>
+                            <th>Gerçekleştiren</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Activities != null && Model.Activities.Any())
+                        {
+                            @foreach (var activity in Model.Activities)
+                            {
+                                <tr>
+                                    <td>@activity.Type</td>
+                                    <td>@activity.Subject</td>
+                                    <td>@activity.CreatedAt.ToShortDateString()</td>
+                                    <td>@activity.DueDate?.ToShortDateString()</td>
+                                    <td>@activity.CompletedAt?.ToShortDateString()</td>
+                                    <td>@activity.AssignedUserName</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <h6 class="mb-0 text-muted text-center">
+                                        Henüz bir etkinlik eklenmemiş.
+                                    </h6>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

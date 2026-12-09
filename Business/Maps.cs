@@ -25,7 +25,10 @@ namespace Business
 
             CreateMap<Lead, LeadDetailDto>()
                  .ForMember(dest => dest.AssignedUserName, opt => opt.MapFrom(src => src.AssignedUser != null ? src.AssignedUser.FirstName + " " + src.AssignedUser.LastName : null))
-                 .ForMember(dest => dest.ConvertedCustomerId, opt => opt.MapFrom(src => src.ConvertedCustomer != null ? src.ConvertedCustomer.Id : null));
+                 .ForMember(dest => dest.ConvertedCustomerId, opt => opt.MapFrom(src => src.ConvertedCustomer != null ? src.ConvertedCustomer.Id : null))
+                 .ForMember(dest => dest.LastUpdatedAt, opt => opt.MapFrom(src => src.ConvertedAt ?? src.UpdatedAt ?? src.CreatedAt));
+
+            CreateMap<LeadActivityCreateDto, Activity>();
         }
     }
 }

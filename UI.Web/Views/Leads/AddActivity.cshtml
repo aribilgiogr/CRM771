@@ -1,0 +1,48 @@
+﻿@using Core.Concretes.DTOs.Activities
+@using Core.Concretes.Enums
+@model LeadActivityCreateDto
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card border-0 rounded-0 shadow">
+            <div class="card-body">
+                <form method="post">
+                    <div class="form-floating mb-4">
+                        <input class="form-control" asp-for="Subject" />
+                        <label asp-for="Subject"></label>
+                        <span class="text-danger small" asp-validation-for="Subject"></span>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <textarea class="form-control" asp-for="Description"></textarea>
+                        <label asp-for="Description"></label>
+                        <span class="text-danger small" asp-validation-for="Description"></span>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <input class="form-control" asp-for="DueDate" />
+                        <label asp-for="DueDate"></label>
+                        <span class="text-danger small" asp-validation-for="DueDate"></span>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <input class="form-control" asp-for="CompletedAt" />
+                        <label asp-for="CompletedAt"></label>
+                        <span class="text-danger small" asp-validation-for="CompletedAt"></span>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <select class="form-select" asp-for="Type" asp-items="Html.GetEnumSelectList<ActivityType>()">
+                            <option value="">Seçim Yapınız</option>
+                        </select>
+                        <label asp-for="Type"></label>
+                        <span class="text-danger small" asp-validation-for="Type"></span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="detail" asp-controller="leads" asp-route-id="@Model.RelatedLeadId" class="btn btn-secondary">Geri Dön</a>
+                        <button type="submit" class="btn btn-primary">Ekle</button>
+                    </div>
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <input type="hidden" asp-for="RelatedLeadId" />
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
